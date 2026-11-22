@@ -18,6 +18,11 @@ class MapStatusOverlay extends StatelessWidget {
       message =
           'Add MAPBOX_ACCESS_TOKEN to .env or run the app with --dart-define ACCESS_TOKEN=YOUR_PUBLIC_MAPBOX_ACCESS_TOKEN to load the map.';
 
+  const MapStatusOverlay.webUnavailable({super.key})
+    : icon = Icons.map_outlined,
+      title = 'Map unavailable in this browser.',
+      message = 'The map is currently available in the Android and iOS app.';
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(

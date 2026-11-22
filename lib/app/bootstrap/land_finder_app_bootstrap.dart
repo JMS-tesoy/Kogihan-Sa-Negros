@@ -33,7 +33,7 @@ Future<void> initializeMapboxConfiguration() async {
     MapboxConfig.accessToken = envToken;
   }
 
-  if (MapboxConfig.accessToken.isNotEmpty) {
+  if (!kIsWeb && MapboxConfig.accessToken.isNotEmpty) {
     MapboxOptions.setAccessToken(MapboxConfig.accessToken);
   }
 }

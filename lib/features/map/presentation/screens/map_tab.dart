@@ -4,7 +4,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show Factory;
+import 'package:flutter/foundation.dart' show Factory, kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart' as geo;
@@ -205,6 +205,7 @@ class _MapTabState extends State<MapTab> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) return;
     _selectedPropertyId = widget.initialSelectedPropertyId;
     final _MappableProperty? initialSelected = _selectedMappedProperty;
     if (initialSelected != null) {
@@ -1191,6 +1192,9 @@ class _MapTabState extends State<MapTab> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return const MapStatusOverlay.webUnavailable();
+    }
     if (MapboxConfig.accessToken.isEmpty) {
       return const MapStatusOverlay.mapboxAccessTokenMissing();
     }

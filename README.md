@@ -104,6 +104,11 @@ flutter run
 
 This command will compile the app and launch it. It also enables hot reload, allowing you to see changes instantly as you modify the code.
 
+For local Chrome testing, run `flutter run -d chrome`. The map currently
+requires the Android or iOS app and displays an unavailable message on web.
+Do not publish the web build until the bundled `.env` configuration has been
+reviewed for secrets.
+
 ### Dart MCP and Flutter MCP Notes
 
 This repo can be used with both Dart MCP and Flutter MCP.
