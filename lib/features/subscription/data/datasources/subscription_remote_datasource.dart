@@ -4,22 +4,39 @@ import '../../../../core/enums/subscription_tier.dart';
 import '../models/plan_model.dart';
 import '../models/subscription_model.dart';
 
-class SubscriptionRemoteDatasource {
-  SubscriptionRemoteDatasource();
+const bool billingQueueEnabled = bool.fromEnvironment('BILLING_QUEUE_ENABLED');
 
-  String? get currentUserId =>
-      Supabase.instance.client.auth.currentUser?.id;
+class SubscriptionRemoteDatasource {
+  SubscriptionRemoteDatasource({
+    SupabaseClient? client,
+    bool refreshBillingEntitlements = billingQueueEnabled,
+  }) : _supabaseClient = client,
+       _refreshBillingEntitlements = refreshBillingEntitlements;
+
+  final SupabaseClient? _supabaseClient;
+  final bool _refreshBillingEntitlements;
+
+  SupabaseClient get _client => _supabaseClient ?? Supabase.instance.client;
+
+  String? get currentUserId => _client.auth.currentUser?.id;
+
+  Future<Map<String, dynamic>?> _getSubscription(String userId) async {
+    if (_refreshBillingEntitlements) {
+      return _client.rpc('refresh_my_subscription').maybeSingle();
+    }
+    return _client
+        .from('subscriptions')
+        .select()
+        .eq('user_id', userId)
+        .maybeSingle();
+  }
 
   Future<SubscriptionModel?> getCurrentSubscription() async {
     try {
-      final userId = Supabase.instance.client.auth.currentUser?.id;
+      final userId = currentUserId;
       if (userId == null) return null;
 
-      final response = await Supabase.instance.client
-          .from('subscriptions')
-          .select()
-          .eq('user_id', userId)
-          .maybeSingle();
+      final response = await _getSubscription(userId);
 
       if (response == null) return null;
 
@@ -80,7 +97,7 @@ class SubscriptionRemoteDatasource {
     required bool isAndroid,
   }) async {
     try {
-      if (Supabase.instance.client.auth.currentUser == null) {
+      if (_client.auth.currentUser == null) {
         throw Exception('User not authenticated');
       }
 
@@ -90,17 +107,11 @@ class SubscriptionRemoteDatasource {
           : 'verify_app_store_purchase';
 
       final requestBody = isAndroid
-          ? {
-              'productId': productId,
-              'purchaseToken': purchaseToken,
-            }
-          : {
-              'productId': productId,
-              'receiptData': receiptData,
-            };
+          ? {'productId': productId, 'purchaseToken': purchaseToken}
+          : {'productId': productId, 'receiptData': receiptData};
 
       // Call the appropriate verification function
-      final response = await Supabase.instance.client.functions.invoke(
+      final response = await _client.functions.invoke(
         functionName,
         body: requestBody,
       );
@@ -142,7 +153,8 @@ class SubscriptionRemoteDatasource {
       }
 
       // If we have a purchase to restore, verify it
-      if ((isAndroid && purchaseToken != null) || (!isAndroid && receiptData != null)) {
+      if ((isAndroid && purchaseToken != null) ||
+          (!isAndroid && receiptData != null)) {
         return await verifyAndUpdateSubscription(
           productId: '', // Extract from receipt/token server-side
           purchaseToken: purchaseToken,
@@ -160,16 +172,12 @@ class SubscriptionRemoteDatasource {
   /// Get subscription status for current user
   Future<Map<String, dynamic>> getSubscriptionStatus() async {
     try {
-      final userId = Supabase.instance.client.auth.currentUser?.id;
+      final userId = currentUserId;
       if (userId == null) {
         return {'tier': 'free', 'status': 'inactive'};
       }
 
-      final response = await Supabase.instance.client
-          .from('subscriptions')
-          .select()
-          .eq('user_id', userId)
-          .maybeSingle();
+      final response = await _getSubscription(userId);
 
       if (response == null) {
         return {'tier': 'free', 'status': 'inactive'};
@@ -183,17 +191,20 @@ class SubscriptionRemoteDatasource {
         'verifiedAt': response['last_verification_at'],
       };
     } catch (e) {
-      return {'tier': 'free', 'status': 'inactive'};
+      if (!_refreshBillingEntitlements) {
+        return {'tier': 'free', 'status': 'inactive'};
+      }
+      rethrow;
     }
   }
 
   /// Get purchase history for current user
   Future<List<Map<String, dynamic>>> getPurchaseHistory() async {
     try {
-      final userId = Supabase.instance.client.auth.currentUser?.id;
+      final userId = currentUserId;
       if (userId == null) return [];
 
-      final response = await Supabase.instance.client
+      final response = await _client
           .from('purchase_history')
           .select()
           .eq('user_id', userId)

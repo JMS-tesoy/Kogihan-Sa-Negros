@@ -51,6 +51,7 @@ export async function verifySignature(
   rawBody: string,
   signatureHeader: string,
   secret: string,
+  mode?: "test" | "live",
 ): Promise<boolean> {
   if (!secret || !signatureHeader) return false;
   const parts = signatureHeader.split(",");
@@ -58,11 +59,12 @@ export async function verifySignature(
     ?.split("=")[1]?.trim();
   const signatures = parts.flatMap((part) => {
     const normalized = part.trim();
-    if (
-      normalized.startsWith("te=") ||
-      normalized.startsWith("li=") ||
-      normalized.startsWith("v1=")
-    ) {
+    const accepted = mode === "test"
+      ? ["te="]
+      : mode === "live"
+      ? ["li="]
+      : ["te=", "li=", "v1="];
+    if (accepted.some((prefix) => normalized.startsWith(prefix))) {
       return [normalized.slice(normalized.indexOf("=") + 1)];
     }
     return [];
@@ -75,17 +77,16 @@ export async function verifySignature(
     new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"],
+    ["verify"],
   );
-  const digest = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(`${timestamp}.${rawBody}`),
-  );
-  const computed = Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-  return signatures.some((signature) =>
-    signature.length === computed.length && signature === computed
-  );
+  const message = new TextEncoder().encode(`${timestamp}.${rawBody}`);
+  for (const signature of signatures) {
+    if (!/^[0-9a-f]{64}$/i.test(signature)) continue;
+    const bytes = Uint8Array.from(
+      signature.match(/../g) ?? [],
+      (pair) => Number.parseInt(pair, 16),
+    );
+    if (await crypto.subtle.verify("HMAC", key, bytes, message)) return true;
+  }
+  return false;
 }

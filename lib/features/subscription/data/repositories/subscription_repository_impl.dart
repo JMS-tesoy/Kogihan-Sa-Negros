@@ -8,11 +8,14 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   SubscriptionRepositoryImpl({
     SubscriptionRemoteDatasource? remoteDatasource,
     SubscriptionLocalDatasource? localDatasource,
+    bool allowCachedSubscriptionOnError = true,
   }) : _remoteDatasource = remoteDatasource ?? SubscriptionRemoteDatasource(),
-       _localDatasource = localDatasource ?? SubscriptionLocalDatasource();
+       _localDatasource = localDatasource ?? SubscriptionLocalDatasource(),
+       _allowCachedSubscriptionOnError = allowCachedSubscriptionOnError;
 
   final SubscriptionRemoteDatasource _remoteDatasource;
   final SubscriptionLocalDatasource _localDatasource;
+  final bool _allowCachedSubscriptionOnError;
 
   @override
   Future<List<PlanEntity>> getAvailablePlans() {
@@ -34,6 +37,7 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       }
       return remote;
     } catch (_) {
+      if (!_allowCachedSubscriptionOnError) rethrow;
       final SubscriptionEntity? cached = await _localDatasource
           .getCachedSubscription(userId);
       if (cached != null && cached.isPremium) {

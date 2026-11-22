@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { paymongoConfig, paymongoRequest } from "../_shared/paymongo.ts";
+import { hasActiveStoreSubscription } from "./store_subscription.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -47,6 +48,13 @@ serve(async (request) => {
       return response({ error: "External checkout is unavailable", code: "checkout_unavailable" }, 403);
     }
     if (!plan) return response({ error: "Plan unavailable" }, 404);
+
+    if (await hasActiveStoreSubscription(supabase, auth.user.id)) {
+      return response({
+        error: "PayMongo checkout is unavailable while a store subscription is active",
+        code: "active_store_subscription",
+      }, 409);
+    }
 
     const renewalMode = body.paymentMethod === "card" &&
         settings.card_recurring_enabled

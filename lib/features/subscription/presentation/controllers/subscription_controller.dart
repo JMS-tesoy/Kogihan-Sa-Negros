@@ -98,7 +98,7 @@ class SubscriptionController extends ChangeNotifier {
     if (_subscription != null) {
       await SubscriptionService.syncFromEntity(_subscription!);
     } else {
-      await SubscriptionService.clear();
+      await SubscriptionService.clear(stopRealtime: false);
     }
   }
 

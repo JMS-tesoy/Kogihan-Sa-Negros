@@ -347,6 +347,20 @@ premium: only a signed PayMongo webhook updates the server entitlement. Store
 builds hide PayMongo by default until Google/Apple external-payment eligibility
 is approved for the platform and storefront.
 
+The queued-entitlement refresh path is disabled by default. For isolated testing
+only, run the app with `--dart-define=BILLING_QUEUE_ENABLED=true` after the test
+database has the matching refresh functions. Do not enable this flag or external
+checkout in production until the database migration, payment environment
+isolation, webhook behavior, and store policy requirements are verified.
+With the flag enabled, the app keeps listening when no subscription row exists
+and retries failed background entitlement refreshes.
+The intended refund policy is to keep access after partial PayMongo refunds
+and revoke it once fully refunded. The refund ledger is still a test-only
+prototype, not a production migration. The local webhook requires
+`PAYMONGO_WEBHOOK_MODE` set to `test` or `live` and a matching PayMongo secret
+key; missing or inconsistent configuration fails closed. Do not deploy it
+until the matching database functions and real provider events are verified.
+
 ---
 
 ## **Testing Premium Status**
