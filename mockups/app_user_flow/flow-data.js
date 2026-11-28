@@ -40,10 +40,28 @@ window.APP_FLOW_DATA =
       "source": "lib/features/onboarding/presentation"
     },
     {
+      "id": "roleSelection",
+      "title": "Role selection",
+      "x": 28,
+      "y": 316,
+      "role": "entry",
+      "lane": "entry",
+      "status": "complete",
+      "icon": "RS",
+      "route": "/role-selection",
+      "description": "Lets an onboarding user choose the buyer or agent destination.",
+      "actions": [
+        "Continue as buyer",
+        "Open the agent workspace"
+      ],
+      "note": "Admin access is not offered on this public role-selection screen.",
+      "source": "lib/features/onboarding/presentation/screens/role_selection_screen.dart"
+    },
+    {
       "id": "auth",
       "title": "Login / Register",
       "x": 28,
-      "y": 316,
+      "y": 428,
       "role": "entry",
       "lane": "entry",
       "status": "complete",
@@ -62,7 +80,7 @@ window.APP_FLOW_DATA =
       "id": "recovery",
       "title": "Password recovery",
       "x": 28,
-      "y": 428,
+      "y": 540,
       "role": "entry",
       "lane": "entry",
       "status": "integration",
@@ -72,9 +90,9 @@ window.APP_FLOW_DATA =
       "actions": [
         "Submit account email",
         "Open reset link",
-        "Return to login"
+        "Change password"
       ],
-      "note": "Verify email delivery, callback/deep-link setup, and reset expiration.",
+      "note": "Verify email delivery, callback/deep-link setup, password update, and reset expiration.",
       "source": "lib/features/auth/presentation"
     },
     {
@@ -162,12 +180,70 @@ window.APP_FLOW_DATA =
       "route": "/home Profile tab /profile",
       "description": "Account screen shown as a tab. /profile and /edit-profile are direct routes.",
       "actions": [
-        "Edit profile information",
-        "Manage subscription",
+        "Open account details",
+        "Manage subscription and teams",
+        "Open settings",
         "Sign out"
       ],
-      "note": "Check profile persistence, avatar upload, and authenticated account state.",
+      "note": "Check profile persistence, avatar upload, settings, and authenticated account state.",
       "source": "lib/features/profile/presentation"
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "x": 302,
+      "y": 652,
+      "role": "buyer",
+      "lane": "shell",
+      "status": "integration",
+      "icon": "NB",
+      "route": "/notifications",
+      "description": "Supabase-backed notification center and home-header bell entry.",
+      "actions": [
+        "Mark one or all notifications read",
+        "Open linked property or conversation",
+        "Delete notifications"
+      ],
+      "note": "Verify Realtime updates, FCM delivery, unread counts, deep links, and role visibility.",
+      "source": "lib/features/notifications/presentation"
+    },
+    {
+      "id": "account",
+      "title": "Account",
+      "x": 302,
+      "y": 764,
+      "role": "buyer",
+      "lane": "shell",
+      "status": "complete",
+      "icon": "AC",
+      "route": "Profile Account action (no route)",
+      "description": "Displays and updates buyer account and profile information, including the local or remote avatar.",
+      "actions": [
+        "Review contact details",
+        "Edit profile",
+        "Change avatar"
+      ],
+      "note": "Verify profile refresh, avatar removal/upload failures, and stale session state.",
+      "source": "lib/features/profile/presentation/screens/account_page.dart"
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "x": 302,
+      "y": 876,
+      "role": "buyer",
+      "lane": "shell",
+      "status": "complete",
+      "icon": "ST",
+      "route": "Profile Settings action (no route)",
+      "description": "App settings including theme, font size, notifications, password, PIN, privacy, and help sections.",
+      "actions": [
+        "Change display preferences",
+        "Manage password or PIN",
+        "Review app privacy options"
+      ],
+      "note": "Verify preference persistence and account-specific password/PIN behavior.",
+      "source": "lib/features/settings/presentation"
     },
     {
       "id": "search",
@@ -344,15 +420,15 @@ window.APP_FLOW_DATA =
       "y": 652,
       "role": "buyer",
       "lane": "upgrade",
-      "status": "blocked",
+      "status": "integration",
       "icon": "PM",
       "route": "Internal provider (Supabase function)",
-      "description": "Loads available PayMongo methods through the get_billing_availability edge function. This branch is implemented but not verified as connected or deployed.",
+      "description": "Loads enabled PayMongo methods through get_billing_availability and presents GCash, QR Ph, and card options.",
       "actions": [
         "Load enabled methods",
         "Handle unavailable or disabled checkout"
       ],
-      "note": "Verify the deployed function, authentication, secret configuration, and enabled-method flags.",
+      "note": "Verify deployment, authentication, secret configuration, enabled-method flags, and sandbox methods.",
       "source": "lib/features/subscription/data/services/paymongo_billing_provider.dart"
     },
     {
@@ -362,16 +438,16 @@ window.APP_FLOW_DATA =
       "y": 764,
       "role": "buyer",
       "lane": "upgrade",
-      "status": "blocked",
+      "status": "integration",
       "icon": "P$",
       "route": "External PayMongo checkout (no app route)",
-      "description": "Creates a billing checkout through Supabase and opens the PayMongo URL outside the app.",
+      "description": "Creates a billing checkout through Supabase and opens the PayMongo URL in an external application.",
       "actions": [
         "Create checkout session",
         "Open external browser",
-        "Return to app"
+        "Return and refresh status"
       ],
-      "note": "Verify create_billing_checkout deployment, amount mapping, deep return, cancellations, and real sandbox payment.",
+      "note": "Verify create_billing_checkout deployment, amount mapping, deep return, cancellation, and real sandbox payment.",
       "source": "lib/features/subscription/presentation/screens/purchase_flow_screen.dart"
     },
     {
@@ -381,16 +457,16 @@ window.APP_FLOW_DATA =
       "y": 876,
       "role": "buyer",
       "lane": "upgrade",
-      "status": "blocked",
+      "status": "integration",
       "icon": "✓?",
       "route": "Edge functions / webhook (no app route)",
-      "description": "Polls billing order state and relies on webhook verification to update entitlement. End-to-end connection is not yet verified.",
+      "description": "Polls billing order state and relies on the PayMongo webhook to persist entitlement.",
       "actions": [
         "Poll billing order",
         "Receive webhook",
         "Confirm entitlement"
       ],
-      "note": "Verify get_billing_order, paymongo_webhook, signature validation, idempotency, and entitlement update.",
+      "note": "Verify get_billing_order, paymongo_webhook, signature validation, idempotency, RLS, and entitlement update.",
       "source": "supabase/functions and lib/features/subscription/data/services/paymongo_billing_provider.dart"
     },
     {
@@ -490,7 +566,7 @@ window.APP_FLOW_DATA =
       "id": "guestGate",
       "title": "Login Required Gate",
       "x": 28,
-      "y": 540,
+      "y": 652,
       "role": "buyer",
       "lane": "entry",
       "status": "planned",
@@ -509,26 +585,26 @@ window.APP_FLOW_DATA =
       "id": "signout",
       "title": "Sign Out",
       "x": 302,
-      "y": 652,
+      "y": 988,
       "role": "buyer",
       "lane": "shell",
-      "status": "planned",
+      "status": "complete",
       "icon": "SO",
-      "route": "Profile action (no route)",
-      "description": "Ends the session, clears cached account state, and returns the user to onboarding.",
+      "route": "Profile / Agent / Admin sign-out action",
+      "description": "Ends the Supabase session, clears notification and subscription state, and removes authenticated navigation history.",
       "actions": [
-        "Confirm sign out",
-        "Clear local session and push token",
-        "Return to onboarding"
+        "Clear auth session and push token",
+        "Clear local subscription state",
+        "Return to login"
       ],
-      "note": "Check agent and admin sign-out, token cleanup, and back-button behavior after logout.",
-      "source": "lib/features/profile/presentation (to be added)"
+      "note": "Check buyer, agent, and admin sign-out plus back-button and stale-session behavior.",
+      "source": "lib/features/auth/presentation/navigation/auth_navigation.dart"
     },
     {
       "id": "deleteAcct",
       "title": "Delete Account",
       "x": 302,
-      "y": 764,
+      "y": 1100,
       "role": "buyer",
       "lane": "shell",
       "status": "planned",
@@ -569,17 +645,17 @@ window.APP_FLOW_DATA =
       "y": 316,
       "role": "buyer",
       "lane": "upgrade",
-      "status": "planned",
+      "status": "integration",
       "icon": "BR",
-      "route": "Internal decision (no route)",
-      "description": "Decides whether a purchase uses native store billing or PayMongo, so the two paths never overlap for the same unlock.",
+      "route": "PurchaseFlowScreen internal choice",
+      "description": "Chooses native store billing or an enabled PayMongo payment method inside the purchase flow.",
       "actions": [
-        "Select store billing by platform",
-        "Offer PayMongo only where allowed",
-        "Fall back with a clear message"
+        "Select store billing or external method",
+        "Prevent overlapping purchases",
+        "Return success or an error"
       ],
-      "note": "Check Apple and Google billing policy for digital unlocks before enabling PayMongo in the mobile app.",
-      "source": "lib/features/subscription/data/services"
+      "note": "Check Apple and Google billing policy, duplicate receipt handling, and PayMongo availability for the deployed target.",
+      "source": "lib/features/subscription/presentation/screens/purchase_flow_screen.dart"
     },
     {
       "id": "admin",
@@ -741,6 +817,24 @@ window.APP_FLOW_DATA =
     ],
     [
       "onboarding",
+      "roleSelection",
+      "select role",
+      "branch"
+    ],
+    [
+      "roleSelection",
+      "home",
+      "buyer",
+      "branch"
+    ],
+    [
+      "roleSelection",
+      "agent",
+      "agent",
+      "guard"
+    ],
+    [
+      "onboarding",
       "auth",
       "sign in",
       "straight"
@@ -792,6 +886,36 @@ window.APP_FLOW_DATA =
       "profile",
       "tab",
       "straight"
+    ],
+    [
+      "home",
+      "notifications",
+      "bell",
+      "branch"
+    ],
+    [
+      "profile",
+      "account",
+      "account",
+      "branch"
+    ],
+    [
+      "profile",
+      "settings",
+      "settings",
+      "branch"
+    ],
+    [
+      "notifications",
+      "details",
+      "open property",
+      "branch"
+    ],
+    [
+      "notifications",
+      "chat",
+      "open conversation",
+      "branch"
     ],
     [
       "home",
@@ -899,19 +1023,19 @@ window.APP_FLOW_DATA =
       "plans",
       "billingChoice",
       "choose plan",
-      "planned"
+      "straight"
     ],
     [
       "billingChoice",
       "purchase",
       "store billing",
-      "planned"
+      "branch"
     ],
     [
       "billingChoice",
       "paymongoMethods",
       "PayMongo",
-      "blocked"
+      "branch"
     ],
     [
       "plans",
@@ -941,13 +1065,13 @@ window.APP_FLOW_DATA =
       "profile",
       "signout",
       "sign out",
-      "planned"
+      "branch"
     ],
     [
       "signout",
-      "onboarding",
+      "auth",
       "signed out",
-      "planned"
+      "branch"
     ],
     [
       "profile",
@@ -970,26 +1094,26 @@ window.APP_FLOW_DATA =
     [
       "paymongoMethods",
       "paymongoCheckout",
-      "not connected",
-      "blocked"
+      "checkout",
+      "branch"
     ],
     [
       "paymongoCheckout",
       "paymongoVerify",
-      "not connected",
-      "blocked"
+      "return / poll",
+      "branch"
     ],
     [
       "paymongoVerify",
       "saved",
       "verified",
-      "blocked"
+      "branch"
     ],
     [
       "paymongoVerify",
       "plans",
       "failed / pending",
-      "blocked"
+      "branch"
     ],
     [
       "auth",
@@ -1225,7 +1349,7 @@ window.APP_FLOW_DATA =
     },
     {
       "title": "PayMongo checkout",
-      "short": "Decision → methods → checkout → verification (blocked)",
+      "short": "Decision → methods → checkout → verification",
       "nodes": [
         "plans",
         "billingChoice",
@@ -1311,6 +1435,72 @@ window.APP_FLOW_DATA =
         [
           "splash",
           "home"
+        ]
+      ]
+    },
+    {
+      "title": "Role selection",
+      "short": "Onboarding → role → buyer or agent workspace",
+      "nodes": [
+        "onboarding",
+        "roleSelection",
+        "home"
+      ],
+      "edges": [
+        [
+          "onboarding",
+          "roleSelection"
+        ],
+        [
+          "roleSelection",
+          "home"
+        ]
+      ]
+    },
+    {
+      "title": "Notification center",
+      "short": "Home → bell → notification action",
+      "nodes": [
+        "home",
+        "notifications",
+        "details"
+      ],
+      "edges": [
+        [
+          "home",
+          "notifications"
+        ],
+        [
+          "notifications",
+          "details"
+        ]
+      ]
+    },
+    {
+      "title": "Profile account",
+      "short": "Profile → account details",
+      "nodes": [
+        "profile",
+        "account"
+      ],
+      "edges": [
+        [
+          "profile",
+          "account"
+        ]
+      ]
+    },
+    {
+      "title": "Profile settings",
+      "short": "Profile → settings",
+      "nodes": [
+        "profile",
+        "settings"
+      ],
+      "edges": [
+        [
+          "profile",
+          "settings"
         ]
       ]
     },
@@ -1440,11 +1630,11 @@ window.APP_FLOW_DATA =
     },
     {
       "title": "Sign out",
-      "short": "Profile → sign out → onboarding",
+      "short": "Profile → sign out → login",
       "nodes": [
         "profile",
         "signout",
-        "onboarding"
+        "auth"
       ],
       "edges": [
         [
@@ -1453,7 +1643,7 @@ window.APP_FLOW_DATA =
         ],
         [
           "signout",
-          "onboarding"
+          "auth"
         ]
       ]
     },

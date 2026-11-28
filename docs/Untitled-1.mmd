@@ -10,7 +10,7 @@ references:
   - "File: /mockups/app_user_flow/flow-data.js"
   - "File: /supabase/migrations/20261121114548_moderation_workflow.sql"
   - "File: /tool/update_user_flow.dart"
-generationTime: 2026-11-21T13:11:26.552Z
+generationTime: 2026-11-28T02:37:12.669Z
 ---
 flowchart TD
     ADMIN["Admin Overview"]
@@ -69,3 +69,14 @@ flowchart TD
     TOOL -->|Validation passes| FLOW
     TOOL -->|Invalid declaration| TOOL
     FLOW -.-> ADMIN
+
+    roleSelection["Role selection"]
+    notifications["Notifications"]
+    account["Account"]
+    settings["Settings"]
+
+    onboarding --> roleSelection
+    roleSelection --> home
+    home --> notifications
+    profile --> account
+    profile --> settings
